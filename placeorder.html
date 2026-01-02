@@ -1,0 +1,1144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Laundry Order Form</title>
+    <style>
+body {
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+    color: #37474f;
+    line-height: 1.6;
+}
+
+.container {
+    background: #ffffff;
+    margin: 40px auto;
+    padding: 30px;
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    position: relative;
+    border-top: 5px solid #3498db;
+}
+
+h2, h3 {
+    text-align: center;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+h2 {
+    margin-bottom: 30px;
+    font-size: 32px;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+h2:after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #3498db, #5dade2);
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #34495e;
+    font-size: 16px;
+}
+
+select, input[type="text"], input[type="number"], textarea, button {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid #d9e2ec;
+    margin-top: 5px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+input[type="text"], input[type="number"], textarea {
+    background-color: #f8fafc;
+}
+
+input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.section-title {
+    margin-top: 35px;
+    margin-bottom: 20px;
+    font-size: 22px;
+    text-align: left;
+    color: #3498db;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 8px;
+    position: relative;
+    font-weight: 600;
+}
+
+.section-title:before {
+    content: '';
+    position: absolute;
+    width: 40px;
+    height: 2px;
+    background-color: #3498db;
+    bottom: -2px;
+    left: 0;
+}
+
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.item-box {
+    background: linear-gradient(to bottom, #ffffff, #f9f9f9);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #edf2f7;
+}
+
+.item-box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    border-color: #d6e9ff;
+}
+
+.item-image-container {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    overflow: hidden;
+}
+
+.item-image-container img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.3s ease;
+}
+
+.item-box:hover .item-image-container img {
+    transform: scale(1.05);
+}
+
+.clothing-icon {
+    font-size: 42px;
+    line-height: 1;
+    margin: 0;
+}
+
+.item-name {
+    font-weight: 600;
+    margin: 8px 0;
+    color: #2c3e50;
+}
+
+.price {
+    color: #2ecc71;
+    font-weight: 700;
+    margin: 5px 0;
+    font-size: 16px;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    text-align: center;
+    font-weight: 500;
+    border-radius: 8px;
+    background-color: #f8fafc;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    margin: 0;
+}
+
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 14px;
+    border-radius: 12px;
+    margin-top: 25px;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 8px 15px rgba(52, 152, 219, 0.25);
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.submit-btn:hover {
+    background: linear-gradient(45deg, #2980b9, #2574a9);
+    box-shadow: 0 10px 20px rgba(52, 152, 219, 0.35);
+    transform: translateY(-2px);
+}
+
+.total-price {
+    text-align: right;
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 25px;
+    color: #2c3e50;
+    padding: 15px;
+    background: linear-gradient(to right, #f5f9fc, #edf2f7);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border-right: 4px solid #3498db;
+}
+
+.flash-messages {
+    margin-bottom: 25px;
+}
+
+.flash-success {
+    background-color: #e3fcef;
+    border-left: 4px solid #2ecc71;
+    color: #27ae60;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.1);
+}
+
+.flash-danger {
+    background-color: #feeef0;
+    border-left: 4px solid #e74c3c;
+    color: #c0392b;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.1);
+}
+
+#paymentSection {
+    text-align: center;
+    margin-top: 25px;
+    padding: 20px;
+    background: linear-gradient(to bottom, #f9f9f9, #f5f5f5);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e5e7eb;
+}
+
+#qrCode {
+    margin: 20px auto;
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    display: inline-block;
+    border: 1px dashed #cbd5e0;
+}
+
+.order-confirmation {
+    background: linear-gradient(to bottom, #f9f9f9, #f5f5f5);
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 25px;
+    border: 2px solid #3498db;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.order-detail {
+    margin: 12px 0;
+    padding: 12px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease;
+}
+
+.order-detail:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+}
+
+.order-detail strong {
+    display: inline-block;
+    width: 150px;
+    color: #2c3e50;
+}
+
+.order-items {
+    margin-top: 20px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    overflow: auto;
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 15% auto;
+    padding: 35px;
+    border-radius: 20px;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    animation: slideIn 0.4s ease-out;
+    border-top: 5px solid #28a745;
+}
+
+@keyframes slideIn {
+    from {transform: translateY(-70px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+.success-icon {
+    font-size: 70px;
+    color: #28a745;
+    margin-bottom: 25px;
+    text-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+    animation: fadeInScale 0.5s ease-out;
+}
+
+@keyframes fadeInScale {
+    from {transform: scale(0.8); opacity: 0;}
+    to {transform: scale(1); opacity: 1;}
+}
+
+.modal-title {
+    margin-top: 0;
+    color: #28a745;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.modal-text {
+    margin-bottom: 25px;
+    font-size: 17px;
+    color: #4a5568;
+    line-height: 1.6;
+}
+
+.modal-btn {
+    background: linear-gradient(45deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 15px rgba(40, 167, 69, 0.25);
+    letter-spacing: 0.5px;
+}
+
+.modal-btn:hover {
+    background: linear-gradient(45deg, #218838, #1da179);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 20px rgba(40, 167, 69, 0.35);
+}
+
+.address-container {
+    position: relative;
+}
+
+.address-suggestion-box {
+    position: absolute;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 0 0 12px 12px;
+    z-index: 100;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    display: none;
+}
+
+.address-suggestion {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #edf2f7;
+    transition: background-color 0.2s ease;
+}
+
+.address-suggestion:hover {
+    background-color: #ebf4ff;
+}
+
+.address-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.locate-btn {
+    background: linear-gradient(45deg, #4CAF50, #45a049);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: 180px;
+}
+
+.locate-btn:hover {
+    background: linear-gradient(45deg, #43a047, #388e3c);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(76, 175, 80, 0.3);
+}
+
+.address-error {
+    color: #e53e3e;
+    font-size: 14px;
+    margin-top: 8px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 15px;
+    padding-right: 45px;
+}
+
+/* Button styles for responsive design */
+@media (max-width: 992px) {
+    .item-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .item-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .address-fields {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .container {
+        padding: 20px;
+        margin: 25px auto;
+    }
+    
+    h2 {
+        font-size: 28px;
+    }
+    
+    .section-title {
+        font-size: 20px;
+    }
+    
+    .submit-btn {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .item-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .container {
+        padding: 15px;
+        margin: 15px auto;
+    }
+    
+    h2 {
+        font-size: 24px;
+    }
+}
+    </style>
+    
+</head>
+<body>
+    <div class="container">
+        <h2>Place Your Laundry Order</h2>
+        <!-- Success Modal Popup -->
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <div class="success-icon">✓</div>
+                <h3 class="modal-title">Order Placed Successfully!</h3>
+                <p class="modal-text">Your laundry order has been received. Thank you for choosing Express Laundry.</p>
+                <button class="modal-btn" id="okButton">OK</button>
+            </div>
+        </div>
+
+        <form id="orderForm" method="POST" action="{{ url_for('placeorder') }}">
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" name="name" value="{{ name }}" readonly>
+            </div>
+        
+            <div class="form-group address-container">
+                <label>Address Search:</label>
+                <input type="text" id="addressSearch" placeholder="Start typing your address...">
+                <div class="address-suggestion-box" id="addressSuggestions"></div>
+                <button type="button" id="locateMe" class="locate-btn">📍 Use My Location</button>
+                <div id="addressError" class="address-error"></div>
+            </div>
+            
+            <div class="address-fields">
+                <div class="form-group">
+                    <label>Street Address:</label>
+                    <input type="text" id="streetAddress" name="street_address" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Apartment/Unit:</label>
+                    <input type="text" id="apartment" name="apartment">
+                </div>
+                
+                <div class="form-group">
+                    <label>City:</label>
+                    <input type="text" id="city" name="city" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>State:</label>
+                    <input type="text" id="state" name="state" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Postal Code:</label>
+                    <input type="text" id="postalCode" name="postal_code" required>
+                </div>
+            </div>
+            
+            <!-- Hidden address field to maintain compatibility -->
+            <input type="hidden" name="address" id="fullAddress">
+        
+            <div class="form-group">
+                <label>Service Type:</label>
+                <select name="service" id="serviceSelect" required>
+                    <option value="Wash">Wash</option>
+                    <option value="Iron">Iron</option>
+                    <option value="Wash & Iron">Wash & Iron</option>
+                </select>
+            </div>
+        
+            <div class="form-group">
+                <label>Delivery Time:</label>
+                <select name="estimation" required>
+                    <option value="1 Day">1 Day</option>
+                    <option value="2 Days">2 Days</option>
+                    <option value="3 Days">3 Days</option>
+                </select>
+            </div>
+        
+            <h3 class="section-title">👕 Men</h3>
+            <div class="item-grid" id="menItems"></div>
+        
+            <h3 class="section-title">👗 Women</h3>
+            <div class="item-grid" id="womenItems"></div>
+        
+            <h3 class="section-title">🛋 Others</h3>
+            <div class="item-grid" id="otherItems"></div>
+        
+            <div class="total-price" id="totalDisplay">Total: ₹0</div>
+            <input type="hidden" name="total_amount" id="hiddenTotal" value="0">
+            
+            <!-- Hidden inputs to track selected items and quantities -->
+            <div id="selectedItems"></div>
+        
+            <div class="form-group">
+                <label>Payment Method:</label>
+                <select id="paymentMethod" name="paymentMethod" required>
+                    <option value="COD">Cash on Delivery</option>
+                    <option value="Online">Online Payment</option>
+                </select>
+            </div>
+        
+            <div id="paymentSection" style="display:none;">
+                <h3>Scan QR to Pay:</h3>
+                <div id="qrCode"></div>
+                <button type="button" id="paidButton" class="submit-btn" style="margin-top: 15px;">Payment Done</button>
+            </div>
+        
+            <div id="orderSection">
+                <button type="submit" class="submit-btn">Place Order</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
+
+    <script>
+        // Store the dashboard URL in a variable
+        const dashboardUrl = "{{ url_for('dashboard') }}";
+        
+        const servicePrices = {
+            "Wash": {
+                "T-Shirt": 30, "Shirt": 35, "Jeans": 45, "Trouser": 40,
+                "Jacket": 60, "Sweater": 55, "Socks": 10, "Shorts": 25,
+                "Kurti": 30, "Saree": 55, "Leggings": 20, "Top": 25,
+                "Dress": 40, "Blouse": 35, "Coat": 60, "Handbag": 45,
+                "Blanket": 100, "Bedsheet": 60, "Curtain": 70, "Pillow Cover": 15
+            },
+            "Iron": {
+                "T-Shirt": 15, "Shirt": 20, "Jeans": 25, "Trouser": 20,
+                "Jacket": 30, "Sweater": 25, "Socks": 5, "Shorts": 10,
+                "Kurti": 15, "Saree": 30, "Leggings": 10, "Top": 15,
+                "Dress": 20, "Blouse": 15, "Coat": 30, "Handbag": 20,
+                "Blanket": 50, "Bedsheet": 30, "Curtain": 35, "Pillow Cover": 10
+            },
+            "Wash & Iron": {
+                "T-Shirt": 40, "Shirt": 50, "Jeans": 60, "Trouser": 55,
+                "Jacket": 75, "Sweater": 70, "Socks": 12, "Shorts": 30,
+                "Kurti": 40, "Saree": 75, "Leggings": 30, "Top": 35,
+                "Dress": 60, "Blouse": 45, "Coat": 75, "Handbag": 60,
+                "Blanket": 140, "Bedsheet": 90, "Curtain": 95, "Pillow Cover": 20
+            }
+        };
+
+        // Item categories
+        const menItems = ["T-Shirt", "Shirt", "Jeans", "Trouser", "Jacket", "Sweater", "Socks", "Shorts"];
+        const womenItems = ["Kurti", "Saree", "Leggings", "Top", "Dress", "Blouse", "Coat", "Handbag"];
+        const otherItems = ["Blanket", "Bedsheet", "Curtain", "Pillow Cover"];
+
+        // Image paths for items
+        const itemImages = {
+            "T-Shirt": "static/images/tshirt.jpg",
+            "Shirt": "static/images/shirt.jpg",
+            "Jeans": "static/images/jeans.jpg",
+            "Trouser": "static/images/trouser.jpg",
+            "Jacket": "static/images/jacket.jpg",
+            "Sweater": "static/images/sweater.jpg",
+            "Socks": "static/images/socks.jpg",
+            "Shorts": "static/images/shorts.jpg",
+            "Kurti": "static/images/kurti.jpg",
+            "Saree": "static/images/saree.jpg",
+            "Leggings": "static/images/leggings.jpg",
+            "Top": "static/images/top.jpg",
+            "Dress": "static/images/dress.jpg",
+            "Blouse": "static/images/blouse.jpg",
+            "Coat": "static/images/coat.jpg",
+            "Handbag": "static/images/handbag.jpg",
+            "Blanket": "static/images/blanket.jpg",
+            "Bedsheet": "static/images/bedsheet.jpg",
+            "Curtain": "static/images/curtain.jpg",
+            "Pillow Cover": "static/images/pillow_cover.jpg"
+        };
+
+        function createItemBox(item, sectionId, service) {
+            const container = document.getElementById(sectionId);
+            const price = servicePrices[service][item];
+            const imagePath = itemImages[item] || "static/images/img.jpg"; // Default image if not found
+
+            container.innerHTML += `
+                <div class="item-box">
+                    <div class="item-image-container">
+                        <img src="${imagePath}" alt="${item}" class="item-image">
+                    </div>
+                    <p class="item-name">${item}</p>
+                    <p class="price">₹<span class="item-price" data-item="${item}">${price}</span></p>
+                    <input type="number" name="${item}" min="0" value="0" data-item="${item}" class="qty-input">
+                </div>
+            `;
+        }
+
+        function loadItems(service) {
+            document.getElementById("menItems").innerHTML = "";
+            document.getElementById("womenItems").innerHTML = "";
+            document.getElementById("otherItems").innerHTML = "";
+
+            menItems.forEach(item => createItemBox(item, "menItems", service));
+            womenItems.forEach(item => createItemBox(item, "womenItems", service));
+            otherItems.forEach(item => createItemBox(item, "otherItems", service));
+
+            updateTotal();
+            document.querySelectorAll(".qty-input").forEach(input => {
+                input.addEventListener("input", updateTotal);
+            });
+        }
+
+        function updateTotal() {
+            let total = 0;
+            let itemsSelected = false;
+            const service = document.getElementById("serviceSelect").value;
+            const selectedItemsContainer = document.getElementById("selectedItems");
+            
+            // Clear previous selected items
+            selectedItemsContainer.innerHTML = "";
+            
+            document.querySelectorAll(".qty-input").forEach(input => {
+                const qty = parseInt(input.value) || 0;
+                const item = input.getAttribute("data-item");
+                const price = servicePrices[service][item];
+                
+                if (qty > 0) {
+                    itemsSelected = true;
+                    total += qty * price;
+                    
+                    // Add hidden input for each selected item
+                    const hiddenInput = document.createElement("input");
+                    hiddenInput.type = "hidden";
+                    hiddenInput.name = `item_${item.replace(/\s+/g, '_')}`;
+                    hiddenInput.value = qty;
+                    selectedItemsContainer.appendChild(hiddenInput);
+                }
+            });
+
+            document.getElementById("totalDisplay").innerText = `Total: ₹${total}`;
+            document.getElementById("hiddenTotal").value = total;
+
+            return itemsSelected;  // Returns whether any item was selected
+        }
+
+        // Handle service type change
+        document.getElementById("serviceSelect").addEventListener("change", function() {
+            loadItems(this.value);
+        });
+
+        // Handle payment method selection
+        document.getElementById("paymentMethod").addEventListener("change", function () {
+            const paymentMethod = this.value;
+            const paymentSection = document.getElementById("paymentSection");
+            const orderSection = document.getElementById("orderSection");
+            const qrCodeContainer = document.getElementById("qrCode");
+
+            if (paymentMethod === "Online") {
+                paymentSection.style.display = "block";
+                orderSection.style.display = "none";
+                generateQRCode();  // Generate QR code when online payment is selected
+            } else {
+                paymentSection.style.display = "none";
+                orderSection.style.display = "block";
+                qrCodeContainer.innerHTML = '';  // Clear QR code when COD is selected
+            }
+        });
+
+        // Function to generate the QR code for online payment
+        function generateQRCode() {
+            // Get the current total
+            const total = document.getElementById("hiddenTotal").value;
+            
+            // Create a unique transaction ID (for demo purposes)
+            const transactionId = "TX" + Math.floor(Math.random() * 1000000);
+            
+            // Create payment URL with total amount
+            const paymentURL = `https://example.com/pay?amount=${total}&tx_id=${transactionId}`;
+
+            // Generate QR code for the payment URL
+            const qrCodeContainer = document.getElementById("qrCode");
+            qrCodeContainer.innerHTML = '';  // Clear previous QR code
+            
+            QRCode.toCanvas(qrCodeContainer, paymentURL, function (error) {
+                if (error) console.error(error);
+                const canvas = document.createElement("canvas");
+                qrCodeContainer.appendChild(canvas);
+                QRCode.toCanvas(canvas, paymentURL, { width: 200 });
+            });
+        }
+
+        // Handle "Payment Done" button click
+        document.getElementById("paidButton").addEventListener("click", function() {
+            // Add a hidden input to indicate payment was completed
+            const paymentCompleted = document.createElement("input");
+            paymentCompleted.type = "hidden";
+            paymentCompleted.name = "payment_completed";
+            paymentCompleted.value = "true";
+            document.getElementById("orderForm").appendChild(paymentCompleted);
+            
+            // Submit the form with AJAX
+            submitOrderWithAjax();
+        });
+
+        // AJAX function to submit the order data
+        function submitOrderWithAjax() {
+            // Update the full address field before submitting
+            updateFullAddress();
+            
+            const formData = new FormData(document.getElementById("orderForm"));
+            
+            // Create a new XMLHttpRequest
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", document.getElementById("orderForm").action, true);
+            xhr.onload = function() {
+                // Show success modal regardless of response for demo purposes
+                showSuccessModal();
+            };
+            xhr.onerror = function() {
+                // Handle error if needed
+                console.error("Order submission failed");
+                showSuccessModal(); // Still show modal for demo
+            };
+            xhr.send(formData);
+        }
+
+        // Show success modal function
+        function showSuccessModal() {
+            document.getElementById("successModal").style.display = "block";
+        }
+
+        // Handle OK button in success modal - FIXED TO WORK WITH FLASK
+        document.getElementById("okButton").addEventListener("click", function() {
+            // Direct navigation to the dashboard URL
+            window.location.href = dashboardUrl;
+        });
+
+        // Handle form submission
+        document.getElementById("orderForm").addEventListener("submit", function(e) {
+            const anyItems = updateTotal();
+
+            if (!anyItems) {
+                e.preventDefault();
+                alert("Please select at least one item before placing the order.");
+                return;
+            }
+            
+            // Update the full address field
+            if (!updateFullAddress()) {
+                e.preventDefault();
+                return;
+            }
+            
+            // Add additional info to form
+            const serviceType = document.getElementById("serviceSelect").value;
+            const serviceInput = document.createElement("input");
+            serviceInput.type = "hidden";
+            serviceInput.name = "service_type";
+            serviceInput.value = serviceType;
+            this.appendChild(serviceInput);
+            
+            // Prevent default form submission
+            e.preventDefault();
+            
+            // Submit with AJAX and show success modal
+            submitOrderWithAjax();
+        });
+
+        // Initialize items with default service
+        loadItems("Wash");
+
+        // Address functionality
+        
+        // Sample address data for suggestions (in a real app, this would come from an API)
+        const sampleAddresses = [
+            {
+                street: " yelhanka",
+                city: "New Town",
+                state: "Karnataka",
+                postalCode: "560065"
+            },
+            {
+                street: "456 Park Avenue",
+                city: "Mumbai",
+                state: "Maharashtra",
+                postalCode: "400001"
+            },
+            {
+                street: "789 Gandhi Road",
+                city: "Bangalore",
+                state: "Karnataka",
+                postalCode: "560001"
+            },
+            {
+                street: "101 Lake View",
+                city: "Kolkata",
+                state: "West Bengal",
+                postalCode: "700001"
+            },
+            {
+                street: "202 Hill Road",
+                city: "Chennai",
+                state: "Tamil Nadu",
+                postalCode: "600001"
+            }
+        ];
+
+        // Function to show address suggestions
+        function showAddressSuggestions(query) {
+            const suggestionBox = document.getElementById('addressSuggestions');
+            suggestionBox.innerHTML = '';
+            
+            if (query.length < 3) {
+                suggestionBox.style.display = 'none';
+                return;
+            }
+            
+            const matchingAddresses = sampleAddresses.filter(address => {
+                const fullAddress = `${address.street}, ${address.city}, ${address.state}, ${address.postalCode}`;
+                return fullAddress.toLowerCase().includes(query.toLowerCase());
+            });
+            
+            if (matchingAddresses.length === 0) {
+                suggestionBox.style.display = 'none';
+                return;
+            }
+            
+            matchingAddresses.forEach(address => {
+                const suggestion = document.createElement('div');
+                suggestion.className = 'address-suggestion';
+                suggestion.textContent = `${address.street}, ${address.city}, ${address.state}, ${address.postalCode}`;
+                suggestion.addEventListener('click', () => {
+                    fillAddressFields(address);
+                    suggestionBox.style.display = 'none';
+                });
+                suggestionBox.appendChild(suggestion);
+            });
+            
+            suggestionBox.style.display = 'block';
+        }
+        
+        // Function to fill address fields
+        function fillAddressFields(address) {
+            document.getElementById('streetAddress').value = address.street;
+            document.getElementById('city').value = address.city;
+            document.getElementById('state').value = address.state;
+            document.getElementById('postalCode').value = address.postalCode;
+            document.getElementById('addressSearch').value = `${address.street}, ${address.city}, ${address.state}, ${address.postalCode}`;
+            
+            // Update the hidden full address field
+            updateFullAddress();
+        }
+        
+        // Function to update the full address hidden field
+        function updateFullAddress() {
+            const street = document.getElementById('streetAddress').value.trim();
+            const apt = document.getElementById('apartment').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const state = document.getElementById('state').value.trim();
+            const postalCode = document.getElementById('postalCode').value.trim();
+            
+            // Basic validation
+            if (!street || !city || !state || !postalCode) {
+                document.getElementById('addressError').textContent = 'Please complete all required address fields';
+                return false;
+            } else {
+                document.getElementById('addressError').textContent = '';
+            }
+            
+            // Format full address
+            let fullAddress = street;
+            if (apt) fullAddress += `, ${apt}`;
+            fullAddress += `, ${city}, ${state}, ${postalCode}`;
+            
+            document.getElementById('fullAddress').value = fullAddress;
+            return true;
+        }
+        
+        // Get user's location
+        document.getElementById('locateMe').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        // In a real app, you would use a reverse geocoding API here
+                        // For demo purposes, we'll just use a hardcoded address
+                        const mockAddress = {
+                            street: "Yelhanka",
+                            city: "Karnataka",
+                            state: "Banglore",
+                            postalCode: "560065"
+                        };
+                        
+                        fillAddressFields(mockAddress);
+                        document.getElementById('addressError').textContent = 'Location detected! Address has been filled.';
+                        document.getElementById('addressError').style.color = '#4CAF50';
+                        
+                        setTimeout(() => {
+                            document.getElementById('addressError').textContent = '';
+                        }, 3000);
+                    },
+                    function(error) {
+                        document.getElementById('addressError').textContent = 'Unable to retrieve your location. Please enter it manually.';
+                    }
+                );
+            } else {
+                document.getElementById('addressError').textContent = 'Geolocation is not supported by your browser. Please enter address manually.';
+            }
+        });
+        
+        // Initialize address search functionality
+        document.getElementById('addressSearch').addEventListener('input', function() {
+            showAddressSuggestions(this.value);
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(event) {
+            const suggestionBox = document.getElementById('addressSuggestions');
+            const searchBox = document.getElementById('addressSearch');
+            
+            if (event.target !== searchBox && !suggestionBox.contains(event.target)) {
+                suggestionBox.style.display = 'none';
+            }
+        });
+        
+        // Validate address fields when they lose focus
+        document.querySelectorAll('#streetAddress, #city, #state, #postalCode').forEach(field => {
+            field.addEventListener('blur', function() {
+                updateFullAddress();
+            });
+        });
+        
+        // Auto-fill postal code based on city and state (just for demo purposes)
+        document.getElementById('city').addEventListener('change', function() {
+            const city = this.value.toLowerCase().trim();
+            const stateField = document.getElementById('state');
+            const postalCodeField = document.getElementById('postalCode');
+            
+            // Simple mapping for demo purposes
+            const cityPostalCodes = {
+                'banglore': '560065',
+                'mumbai': '400001',
+                'new delhi': '110001',
+                'kolkata': '700001',
+                'chennai': '600001',
+                'hyderabad': '500001',
+                'ahmedabad': '380001',
+                'pune': '411001'
+            };
+            
+            if (cityPostalCodes[city] && !postalCodeField.value) {
+                postalCodeField.value = cityPostalCodes[city];
+                
+                // Also set state if it's empty
+                if (!stateField.value) {
+                    // Simple mapping for states
+                    const cityStates = {
+                        'new delhi': 'Delhi',
+                        'mumbai': 'Maharashtra',
+                        'bangalore': 'Karnataka',
+                        'kolkata': 'West Bengal',
+                        'chennai': 'Tamil Nadu',
+                        'hyderabad': 'Telangana',
+                        'ahmedabad': 'Gujarat',
+                        'pune': 'Maharashtra'
+                    };
+                    
+                    if (cityStates[city]) {
+                        stateField.value = cityStates[city];
+                    }
+                }
+            }
+        });
+        
+        // Address validation function
+        function validateAddress() {
+            const street = document.getElementById('streetAddress').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const state = document.getElementById('state').value.trim();
+            const postalCode = document.getElementById('postalCode').value.trim();
+            const errorElement = document.getElementById('addressError');
+            
+            // Clear previous errors
+            errorElement.textContent = '';
+            
+            // Basic validation
+            if (!street) {
+                errorElement.textContent = 'Street address is required';
+                return false;
+            }
+            
+            if (!city) {
+                errorElement.textContent = 'City is required';
+                return false;
+            }
+            
+            if (!state) {
+                errorElement.textContent = 'State is required';
+                return false;
+            }
+            
+            if (!postalCode) {
+                errorElement.textContent = 'Postal code is required';
+                return false;
+            }
+            
+            // Postal code format validation (for India - 6 digits)
+            const postalCodePattern = /^\d{6}$/;
+            if (!postalCodePattern.test(postalCode)) {
+                errorElement.textContent = 'Please enter a valid 6-digit postal code';
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Add address validation to form submission
+        const originalFormHandler = document.getElementById('orderForm').onsubmit;
+        document.getElementById('orderForm').onsubmit = function(e) {
+            if (!validateAddress()) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Continue with original handler if address is valid
+            if (originalFormHandler) {
+                return originalFormHandler.call(this, e);
+            }
+        };
+    </script>
+
+</body>
+</html>

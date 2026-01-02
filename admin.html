@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Laundry Service</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Nunito', sans-serif;
+        }
+        .sidebar {
+            background-color: #4e73df;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            z-index: 100;
+            padding-top: 20px;
+            color: white;
+            transition: all 0.3s;
+        }
+        .sidebar-brand {
+            padding: 1.5rem 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sidebar-item {
+            padding: 0.8rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .sidebar-item i {
+            margin-right: 10px;
+        }
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+        .navbar {
+            background-color: white;
+            box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15);
+            padding: 1rem 2rem;
+        }
+        .navbar-brand {
+            color: #4e73df;
+            font-weight: 700;
+        }
+        .nav-item .nav-link {
+            color: #858796;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+            box-shadow: 0 .15rem 1.75rem 0 rgba(58,59,69,.15);
+            border: none;
+        }
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 1rem 1.25rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h6 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #4e73df;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            background-color: #f8f9fc;
+        }
+        .badge {
+            font-size: 80%;
+            font-weight: 600;
+        }
+        .status-pending {
+            background-color: #f6c23e;
+        }
+        .status-approved {
+            background-color: #1cc88a;
+        }
+        .status-disapproved {
+            background-color: #e74a3b;
+        }
+        .order-details {
+            display: none;
+            padding: 1rem;
+            background-color: #f8f9fc;
+            border-top: 1px solid #e3e6f0;
+        }
+        .modal-header {
+            background-color: #4e73df;
+            color: white;
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+        #disapproval-reason {
+            display: none;
+        }
+        .order-progress {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e3e6f0;
+        }
+        .progress-buttons .btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .progress-status {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .progress-status .badge {
+            margin-right: 10px;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            font-size: 85%;
+        }
+        .status-badge-active {
+            background-color: #1cc88a;
+        }
+        .status-badge-inactive {
+            background-color: #d1d3e2;
+            color: #5a5c69;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-shopping-basket"></i> Admin Panel
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-item active">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-item">
+            <i class="fas fa-list"></i> All Orders
+        </a>
+        <a href="{{ url_for('admin_users') }}" class="sidebar-item">
+            <i class="fas fa-user"></i> Users
+        </a>
+        <a href="{{ url_for('admin_queries') }}" class="sidebar-item">
+            <i class="fas fa-question-circle"></i> Support Queries
+        </a>
+        <a href="{{ url_for('admin_logout') }}" class="sidebar-item">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand navbar-light mb-4">
+            <div class="container-fluid">
+                <h4 class="navbar-brand">Laundry Service Admin</h4>
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user-circle"></i> Admin
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid">
+            <!-- Page Heading -->
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800">Orders Dashboard</h1>
+                <button class="btn btn-sm btn-primary shadow-sm" id="refresh-btn">
+                    <i class="fas fa-sync-alt fa-sm text-white-50"></i> Refresh Orders
+                </button>
+            </div>
+
+            <!-- Orders Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">All Customer Orders</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="orders-table" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Date & Time</th>
+                                    <th>Total Amount</th>
+                                    <th>Payment Status</th>
+                                    <th>Order Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-list">
+                                <!-- Orders will be loaded here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal fade" id="orderDetailsModal" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="orderDetailsModalLabel">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Customer:</strong> <span id="modal-customer-name"></span></p>
+                            <p><strong>Email:</strong> <span id="modal-customer-email"></span></p>
+                            <p><strong>Order Date:</strong> <span id="modal-order-date"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Delivery Address:</strong> <span id="modal-delivery-address"></span></p>
+                            <p><strong>Delivery Time:</strong> <span id="modal-delivery-time"></span></p>
+                            <p><strong>Payment Mode:</strong> <span id="modal-payment-mode"></span></p>
+                        </div>
+                    </div>
+                    
+                    <h6 class="border-bottom pb-2 mb-3">Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Price (₹)</th>
+                                    <th>Total (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-order-items">
+                                <!-- Order items will be inserted here -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="font-weight-bold">
+                                    <td colspan="2">Total</td>
+                                    <td id="modal-total-items"></td>
+                                    <td id="modal-total-amount"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4" id="status-update-section">
+                        <h6 class="border-bottom pb-2 mb-3">Update Order Status</h6>
+                        <form id="status-update-form">
+                            <input type="hidden" id="modal-order-id">
+                            <input type="hidden" id="current-status">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="orderStatus" id="status-approve" value="approved">
+                                <label class="form-check-label" for="status-approve">Approve Order</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="orderStatus" id="status-disapprove" value="disapproved">
+                                <label class="form-check-label" for="status-disapprove">Disapprove Order</label>
+                            </div>
+                            
+                            <div class="form-group mt-3" id="disapproval-reason">
+                                <label for="reason">Reason for Disapproval</label>
+                                <textarea class="form-control" id="reason" rows="3" placeholder="Please provide a reason for disapproval"></textarea>
+                            </div>
+                        </form>
+                        
+                        <div id="status-already-updated" class="alert alert-info mt-3" style="display: none;">
+                            This order has already been <span id="current-status-text"></span>.
+                        </div>
+                    </div>
+                    
+                    <!-- Order Progress Tracking Section -->
+                    <div class="order-progress" id="order-progress-section">
+                        <h6 class="border-bottom pb-2 mb-3">Order Progress Tracking</h6>
+                        
+                        <!-- Current Status Badges -->
+                        <div class="progress-status mb-4">
+                            <div class="badge status-badge-inactive" id="badge-picked">
+                                <i class="fas fa-box"></i> Picked
+                            </div>
+                            <div class="badge status-badge-inactive" id="badge-service">
+                                <i class="fas fa-spinner"></i> Service Completed
+                            </div>
+                            <div class="badge status-badge-inactive" id="badge-ready">
+                                <i class="fas fa-check-circle"></i> Ready for Return
+                            </div>
+                            <div class="badge status-badge-inactive" id="badge-payment">
+                                <i class="fas fa-money-bill"></i> Payment Collected
+                            </div>
+                            <div class="badge status-badge-inactive" id="badge-returned">
+                                <i class="fas fa-check-double"></i> Returned
+                            </div>
+                        </div>
+                        
+                        <!-- Status Update Buttons -->
+                        <div class="progress-buttons">
+                            <button type="button" class="btn btn-sm btn-outline-primary update-progress" data-status="picked">
+                                <i class="fas fa-box"></i> Mark as Picked
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary update-progress" data-status="service_completed">
+                                <i class="fas fa-spinner"></i> Mark Service Completed
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary update-progress" data-status="ready_for_return">
+                                <i class="fas fa-check-circle"></i> Mark Ready for Return
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary update-progress" id="payment-button" data-status="payment_collected">
+                                <i class="fas fa-money-bill"></i> Mark Payment Collected
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary update-progress" data-status="returned">
+                                <i class="fas fa-check-double"></i> Mark as Returned
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="update-status-btn">Update Status</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Load all orders when page loads
+            loadOrders();
+            
+            // Refresh orders button
+            $('#refresh-btn').click(function() {
+                loadOrders();
+            });
+            
+            // Toggle disapproval reason field
+            $('input[name="orderStatus"]').change(function() {
+                if ($('#status-disapprove').is(':checked')) {
+                    $('#disapproval-reason').show();
+                } else {
+                    $('#disapproval-reason').hide();
+                }
+            });
+            
+            // Update order status
+            $('#update-status-btn').click(function() {
+                const orderId = $('#modal-order-id').val();
+                const currentStatus = $('#current-status').val();
+
+                // If order already has a status, don't allow updating
+                if (currentStatus === 'approved' || currentStatus === 'disapproved') {
+                    alert('This order has already been ' + currentStatus + ' and cannot be modified.');
+                    return;
+                }
+                
+                const status = $('input[name="orderStatus"]:checked').val();
+                
+                if (!status) {
+                    alert('Please select a status (approve or disapprove)');
+                    return;
+                }
+                
+                let reason = '';
+                if (status === 'disapproved') {
+                    reason = $('#reason').val();
+                    if (!reason.trim()) {
+                        alert('Please provide a reason for disapproval');
+                        return;
+                    }
+                }
+                
+                // Send AJAX request to update status
+                $.ajax({
+                    url: '/api/admin/update_order_status',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        order_id: orderId,
+                        status: status,
+                        reason: reason
+                    }),
+                    success: function(response) {
+                        // Close modal and refresh orders
+                        $('#orderDetailsModal').modal('hide');
+                        loadOrders();
+                        alert('Order status updated successfully!');
+                    },
+                    error: function(xhr) {
+                        alert('Error updating order status: ' + xhr.responseJSON.error);
+                    }
+                });
+            });
+            
+            // Update order progress
+            $(document).on('click', '.update-progress', function() {
+                const orderId = $('#modal-order-id').val();
+                const progressStatus = $(this).data('status');
+                
+                // Send AJAX request to update progress
+                $.ajax({
+                    url: '/api/admin/update_order_progress',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        order_id: orderId,
+                        progress_status: progressStatus,
+                        value: true // Set to true when clicking the button
+                    }),
+                    success: function(response) {
+                        // Update UI to reflect the new progress status
+                        updateProgressUI(response.progress);
+                        alert('Order progress updated successfully!');
+                    },
+                    error: function(xhr) {
+                        alert('Error updating order progress: ' + xhr.responseJSON.error);
+                    }
+                });
+            });
+        });
+        
+        // Function to load all orders
+        function loadOrders() {
+            $.ajax({
+                url: '/api/admin/orders',
+                type: 'GET',
+                success: function(response) {
+                    displayOrders(response.orders);
+                },
+                error: function(xhr) {
+                    console.error('Error fetching orders:', xhr.responseJSON.error);
+                }
+            });
+        }
+        
+        // Function to display orders in the table
+        function displayOrders(orders) {
+            const ordersList = $('#orders-list');
+            ordersList.empty();
+            
+            if (orders.length === 0) {
+                ordersList.html('<tr><td colspan="7" class="text-center">No orders found</td></tr>');
+                return;
+            }
+            
+            orders.forEach(order => {
+                // Check order status
+                let statusClass = 'status-pending';
+                let statusText = 'Pending Review';
+                
+                // Use the status from order_status table
+                if (order.status) {
+                    statusText = order.status === 'approved' ? 'Approved' : 'Disapproved';
+                    statusClass = order.status === 'approved' ? 'status-approved' : 'status-disapproved';
+                }
+                
+                const orderRow = `
+                    <tr>
+                        <td>#${order.order_id}</td>
+                        <td>${order.customer_name}</td>
+                        <td>${order.date_time}</td>
+                        <td>₹${order.total_amount}</td>
+                        <td>
+                            <span class="badge ${order.payment_status === 'Completed' ? 'bg-success' : 'bg-warning'}">
+                                ${order.payment_status}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary btn-sm view-details" 
+                                    data-order='${JSON.stringify(order)}'>
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                ordersList.append(orderRow);
+            });
+            
+            // Attach event listeners to the view details buttons
+            $('.view-details').click(function() {
+                const orderData = $(this).data('order');
+                showOrderDetails(orderData);
+            });
+        }
+        
+        // Function to show order details in modal
+        function showOrderDetails(order) {
+            // Set order data in modal
+            $('#modal-order-id').val(order.order_id);
+            $('#modal-customer-name').text(order.customer_name);
+            $('#modal-customer-email').text(order.customer_email);
+            $('#modal-order-date').text(order.date_time);
+            $('#modal-delivery-address').text(order.address || 'N/A');
+            $('#modal-delivery-time').text(order.delivery_time || 'N/A');
+            $('#modal-payment-mode').text(order.payment_mode);
+            
+            // Set current status (for checking if order can be updated)
+            $('#current-status').val(order.status || '');
+            
+            // Populate order items
+            const itemsContainer = $('#modal-order-items');
+            itemsContainer.empty();
+            
+            let totalItems = 0;
+            if (order.items && order.items.length > 0) {
+                order.items.forEach(item => {
+                    totalItems += item.quantity;
+                    const itemRow = `
+                        <tr>
+                            <td>${item.item_name}</td>
+                            <td>${item.quantity}</td>
+                            <td>₹${item.price}</td>
+                            <td>₹${item.item_total}</td>
+                        </tr>
+                    `;
+                    itemsContainer.append(itemRow);
+                });
+            } else {
+                itemsContainer.html('<tr><td colspan="4" class="text-center">No items found</td></tr>');
+            }
+            
+            $('#modal-total-items').text(totalItems);
+            $('#modal-total-amount').text(`₹${order.total_amount}`);
+            
+            // Clear previous status selection
+            $('input[name="orderStatus"]').prop('checked', false);
+            $('#disapproval-reason').hide();
+            $('#reason').val('');
+            
+            // Check if order already has a status
+            if (order.status) {
+                // If order already has status, hide update form and show message
+                $('#status-update-form').hide();
+                $('#status-already-updated').show();
+                $('#current-status-text').text(order.status);
+                $('#update-status-btn').prop('disabled', true);
+            } else {
+                // If order is pending, show update form and hide message
+                $('#status-update-form').show();
+                $('#status-already-updated').hide();
+                $('#update-status-btn').prop('disabled', false);
+            }
+            
+            // Handle payment button visibility based on payment status
+            if (order.payment_mode === 'COD' && order.payment_status !== 'Completed') {
+                $('#payment-button').show();
+            } else {
+                $('#payment-button').hide();
+            }
+            
+            // Reset progress tracking UI
+            resetProgressUI();
+            
+            // Fetch and update progress tracking if order is approved
+            if (order.status === 'approved') {
+                $.ajax({
+                    url: '/api/admin/get_order_progress',
+                    type: 'GET',
+                    data: { order_id: order.order_id },
+                    success: function(response) {
+                        updateProgressUI(response.progress);
+                    },
+                    error: function(xhr) {
+                        console.error('Error fetching order progress:', xhr.responseJSON ? xhr.responseJSON.error : 'Unknown error');
+                    }
+                });
+                
+                $('#order-progress-section').show();
+            } else {
+                $('#order-progress-section').hide();
+            }
+            
+            // Show the modal
+            $('#orderDetailsModal').modal('show');
+        }
+        
+        // Function to reset progress tracking UI
+        function resetProgressUI() {
+            // Reset all status badges to inactive
+            $('.progress-status .badge').removeClass('status-badge-active').addClass('status-badge-inactive');
+        }
+        
+        // Function to update progress tracking UI based on current progress
+        function updateProgressUI(progress) {
+            resetProgressUI();
+            
+            // Update badges based on progress status
+            if (progress.picked) {
+                $('#badge-picked').removeClass('status-badge-inactive').addClass('status-badge-active');
+            }
+            
+            if (progress.service_completed) {
+                $('#badge-service').removeClass('status-badge-inactive').addClass('status-badge-active');
+            }
+            
+            if (progress.ready_for_return) {
+                $('#badge-ready').removeClass('status-badge-inactive').addClass('status-badge-active');
+            }
+            
+            if (progress.payment_collected) {
+                $('#badge-payment').removeClass('status-badge-inactive').addClass('status-badge-active');
+            }
+            
+            if (progress.returned) {
+                $('#badge-returned').removeClass('status-badge-inactive').addClass('status-badge-active');
+            }
+        }
+    </script>
+</body>
+</html>

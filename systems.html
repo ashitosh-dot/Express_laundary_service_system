@@ -1,0 +1,199 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #fdfdfd;
+            color: #333;
+        }
+
+        .container {
+            width: 85%;
+            margin: auto;
+            padding-bottom: 40px;
+        }
+
+        .title_container {
+            text-align: center;
+            padding: 40px 0 0 0; /* Removed bottom padding */
+        }
+
+        .title_container h2 {
+            font-size: 36px;
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .title_container h2 span {
+            color: #28a745;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        .timeline {
+            margin-top: 5px; /* further reduced gap */
+        }
+
+        .timeline_item {
+            background-color: #ffffff;
+            border-left: 5px solid #28a745;
+            margin: 20px 0;
+            padding: 20px 25px;
+            border-radius: 10px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.07);
+            transition: transform 0.2s;
+        }
+
+        .timeline_item:hover {
+            transform: translateY(-4px);
+        }
+
+        .timeline_item_inner {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dot {
+            width: 15px;
+            height: 15px;
+            background-color: #28a745;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .timeline_item span {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .timeline_item h4 {
+            font-size: 24px;
+            color: #007bff;
+            margin-top: 5px;
+        }
+
+        .timeline_item p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #555;
+            margin-top: 8px;
+        }
+
+        .back-btn {
+            background-color: #28a745;
+            color: #fff;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 30px auto 0;
+            display: block;
+            transition: background-color 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: #218838;
+        }
+
+        a {
+            text-decoration: none; /* removes underline from all links */
+        }
+
+        @media (max-width: 768px) {
+            .timeline_item {
+                padding: 20px 15px;
+            }
+
+            .title_container h2 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 18px;
+            }
+
+            .timeline_item h4 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="system_section" id="system">
+        <div class="container">
+            <div class="title_container" data-aos="fade-down">
+                <h2 class="head_title">Our <span>S</span>ystem</h2>
+                <p class="subtitle">Five Easy Steps to Spotless Clothes.</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline_item">
+                    <div class="timeline_item_inner">
+                        <div class="dot"></div>
+                        <span>Administration</span>
+                        <h4>Admin</h4>
+                        <p>Our admin team ensures everything runs smoothly. They manage orders, coordinate schedules, and handle customer inquiries to provide a seamless experience from start to finish.</p>
+                    </div>
+                </div>
+
+                <div class="timeline_item">
+                    <div class="timeline_item_inner">
+                        <div class="dot"></div>
+                        <span>Washing Stage</span>
+                        <h4>Laundry Attendant</h4>
+                        <p>Our skilled laundry attendants carefully sort and wash your clothes using the latest technology and eco-friendly detergents. Every garment is treated with care to ensure a thorough and gentle clean.</p>
+                    </div>
+                </div>
+
+                <div class="timeline_item">
+                    <div class="timeline_item_inner">
+                        <div class="dot"></div>
+                        <span>Drying Stage</span>
+                        <h4>Drying Clerk</h4>
+                        <p>After washing, our drying clerks ensure your clothes are dried perfectly. Using advanced drying techniques, they preserve fabric quality while removing every trace of moisture.</p>
+                    </div>
+                </div>
+
+                <div class="timeline_item">
+                    <div class="timeline_item_inner">
+                        <div class="dot"></div>
+                        <span>Ironing Stage</span>
+                        <h4>Ironing Officer</h4>
+                        <p>Our ironing officers give your clothes a crisp, polished finish. With precision and attention to detail, they ensure every fold and crease is perfect, leaving your garments looking brand new.</p>
+                    </div>
+                </div>
+
+                <div class="timeline_item">
+                    <div class="timeline_item_inner">
+                        <div class="dot"></div>
+                        <span>Packaging Stage</span>
+                        <h4>Packing Officer</h4>
+                        <p>At the final stage, our packing officers carefully fold and package your clothes. They ensure everything is neatly organized and ready for delivery, so your laundry arrives fresh and pristine.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <a href="{{ url_for('dashboard') }}">
+                <button class="back-btn">Back to Dashboard</button>
+            </a>
+        </div>
+    </section>
+
+</body>
+</html>

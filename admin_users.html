@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Users</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .admin-sidebar {
+            background-color: #343a40;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+        .admin-sidebar .nav-link {
+            color: #adb5bd;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+        }
+        .admin-sidebar .nav-link:hover {
+            color: #fff;
+            background-color: #495057;
+        }
+        .admin-sidebar .nav-link.active {
+            color: #fff;
+            background-color: #0d6efd;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .admin-content {
+            padding: 20px;
+        }
+        .admin-header {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .users-table {
+            background-color: #fff;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .table th {
+            background-color: #f8f9fa;
+        }
+        .search-bar {
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block admin-sidebar collapse">
+                <div class="text-center mb-4">
+                    <h4 class="text-white">Admin Panel</h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin_users">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_queries">
+                            <i class="fas fa-question-circle me-2"></i> Queries
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_logout">
+                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="admin-header d-flex justify-content-between align-items-center">
+                    <h1 class="h2">User Management</h1>
+                    <div class="search-bar">
+                        <input type="text" id="userSearch" class="form-control" placeholder="Search users...">
+                    </div>
+                </div>
+
+                <div class="admin-content">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Registered Users</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="users-table">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover" id="usersTable">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Registration Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="usersTableBody">
+                                            <!-- User data will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="noUsers" class="alert alert-info text-center d-none">
+                                No users found.
+                            </div>
+                            <div id="loadingUsers" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p>Loading users...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load users data
+            fetchUsers();
+            
+            // Search functionality
+            document.getElementById('userSearch').addEventListener('input', function() {
+                const searchValue = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#usersTableBody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchValue)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Fetch users from API
+        function fetchUsers() {
+            fetch('/api/admin/get_users')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('loadingUsers').classList.add('d-none');
+                    
+                    if (data.users && data.users.length > 0) {
+                        renderUsers(data.users);
+                    } else {
+                        document.getElementById('noUsers').classList.remove('d-none');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loadingUsers').classList.add('d-none');
+                    document.getElementById('usersTableBody').innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center text-danger">
+                                Error loading users: ${error.message}
+                            </td>
+                        </tr>
+                    `;
+                    console.error('Error fetching users:', error);
+                });
+        }
+
+        // Render users table
+        function renderUsers(users) {
+            const tableBody = document.getElementById('usersTableBody');
+            tableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                let formattedDate = 'N/A';
+                if (user.created_at) {
+                    const date = new Date(user.created_at);
+                    formattedDate = date.toLocaleString();
+                }
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${formattedDate}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

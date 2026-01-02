@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Express Laundry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Video background */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .video-background video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+
+        /* Minimal overlay for text readability only */
+        .video-background::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 2;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-20px) translateY(-10px); }
+            50% { transform: translateX(20px) translateY(10px); }
+            75% { transform: translateX(-10px) translateY(20px); }
+        }
+
+        /* Floating shapes */
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.08;
+            animation: float 6s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            background: white;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.6);
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.4);
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Left side - Website branding */
+        .brand-section {
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            letter-spacing: -2px;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: hsla(60, 36%, 95%, 0.949);
+            font-weight: 300;
+            line-height: 1.5;
+            max-width: 320px;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 280px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+
+        /* Right side - Login form */
+        .form-section {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 35px 30px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .form-subtitle {
+            color: #718096;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            font-size: 0.95rem;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+            font-size: 0.95rem;
+        }
+
+        input:focus {
+            border-color: #4682b4;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(70, 130, 180, 0.1);
+            outline: none;
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4682b4 0%, #5f9ea0 100%);
+            color: white;
+            border: none;
+            padding: 18px 24px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(70, 130, 180, 0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .form-footer a {
+            color: #4682b4;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .form-footer a:hover {
+            color: #5f9ea0;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #15803d;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+            display: none;
+        }
+
+        .validation-message {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .brand-section {
+                flex: none;
+                padding: 30px 20px;
+                min-height: 40vh;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .tagline {
+                font-size: 1.1rem;
+            }
+
+            .form-section {
+                flex: none;
+                padding: 20px;
+            }
+
+            .form-container {
+                padding: 40px 30px;
+            }
+
+            .brand-features {
+                display: none;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden signup page */
+        .signup-page {
+            display: none;
+        }
+
+        .login-page {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <div class="video-background">
+        <video autoplay muted loop>
+            <!-- Washing cloth/laundry themed video sources -->
+            <source src="../static/images/video laundry.mp4" type="video/mp4">
+            <!-- Fallback for browsers that don't support the video -->
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-page">
+        <!-- Left Side - Branding -->
+        <div class="brand-section">
+            <div class="logo">Express Laundry</div>
+            <p class="tagline">Welcome back! Sign in to access your personalized dashboard and continue your journey with us.</p>
+            
+            <div class="brand-features">
+                <div class="feature">
+                    <span class="feature-icon">🚀</span>
+                    <span>Lightning fast performance</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🔒</span>
+                    <span>Bank-level security</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">📱</span>
+                    <span>Mobile-first design</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="form-section">
+            <div class="form-container">
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-subtitle">Please sign in to your account</p>
+                
+                <form method="POST" action="/login" id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" name="email" id="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        Sign In
+                    </button>
+                </form>
+
+                <div id="errorMessage" class="error-message"></div>
+                <div id="successMessage" class="success-message"></div>
+
+                <div class="form-footer">
+                    <p>Don't have an account? <a onclick="showSignup()">Create one here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNUP PAGE -->
+    <div id="signupPage" class="signup-page">
+        <!-- Left Side - Branding -->
+        <div class="brand-section">
+            <div class="logo">Express Laundry</div>
+            <p class="tagline">Join thousands of users who trust us with their digital journey. Create your account today!</p>
+            
+            <div class="brand-features">
+                <div class="feature">
+                    <span class="feature-icon">⚡</span>
+                    <span>Quick & easy setup</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🛡️</span>
+                    <span>Secure data protection</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🌟</span>
+                    <span>Premium features included</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Signup Form -->
+        <div class="form-section">
+            <div class="form-container">
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-subtitle">Sign up to get started with Express Laundry</p>
+                
+                <form method="POST" action="/signup" onsubmit="return validateForm()" id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" name="name" placeholder="Enter your full name" required>
+                        <div id="nameValidation" class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" name="email" placeholder="Enter your email" required>
+                        <div id="emailValidation" class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" name="password" placeholder="Create a strong password" required>
+                        <div id="passwordValidation" class="validation-message"></div>
+                    </div>
+
+                    <button type="submit" class="login-btn" id="signupBtn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        Create Account
+                    </button>
+                </form>
+
+                <div id="signupErrorMessage" class="error-message"></div>
+                <div id="signupSuccessMessage" class="success-message"></div>
+
+                <div class="form-footer">
+                    <p>Already have an account? <a onclick="showLogin()">Sign in here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Page switching functions
+        function showSignup() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('signupPage').style.display = 'flex';
+            document.getElementById('signupPage').style.width = '100%';
+            document.getElementById('signupPage').style.height = '100vh';
+        }
+
+        function showLogin() {
+            document.getElementById('signupPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+
+        // Show message function
+        function showMessage(elementId, message, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('loginBtn');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            // Basic validation
+            if (!email || !password) {
+                showMessage('errorMessage', 'Please fill in all fields', true);
+                return;
+            }
+            
+            // Show loading state
+            btn.innerHTML = 'Signing In<span class="loading"></span>';
+            btn.disabled = true;
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('email', email);
+            formData.append('password', password);
+            
+            // Send login request
+            fetch('/login', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Check if response is a redirect (successful login)
+                    if (response.redirected) {
+                        showMessage('successMessage', 'Login successful! Redirecting...');
+                        setTimeout(() => {
+                            window.location.href = '/dashboard';
+                        }, 1000);
+                    } else {
+                        return response.text();
+                    }
+                } else {
+                    throw new Error('Login failed');
+                }
+            })
+            .then(responseText => {
+                if (responseText) {
+                    // Check if response contains error
+                    if (responseText.includes('Invalid credentials') || responseText.includes('error')) {
+                        showMessage('errorMessage', 'Invalid email or password', true);
+                    } else {
+                        // Successful login
+                        showMessage('successMessage', 'Login successful! Redirecting...');
+                        setTimeout(() => {
+                            window.location.href = '/dashboard';
+                        }, 1000);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                showMessage('errorMessage', 'Login failed. Please try again.', true);
+            })
+            .finally(() => {
+                // Reset button state
+                btn.innerHTML = 'Sign In';
+                btn.disabled = false;
+            });
+        });
+
+        // Signup form validation
+        function validateForm() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+
+            // Fixed name validation - proper full name pattern
+            const namePattern = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+            const emailPattern = /^(?=.*\d)[^\s@]+@[^\s@]+\.(com)$/i;
+            const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,25}$/;
+
+            let isValid = true;
+
+            // Name validation - improved
+            if (name.length < 2) {
+                showValidation('name', 'Name must be at least 2 characters long.', false);
+                isValid = false;
+            } else if (name.length > 50) {
+                showValidation('name', 'Name must be less than 50 characters.', false);
+                isValid = false;
+            } else if (!namePattern.test(name)) {
+                showValidation('name', 'Please enter a valid full name (letters and spaces only, no consecutive spaces).', false);
+                isValid = false;
+            } else if (name.split(' ').length < 2) {
+                showValidation('name', 'Please enter your full name (first and last name).', false);
+                isValid = false;
+            } else {
+                showValidation('name', 'Valid full name format ✓', true);
+            }
+
+            // Email validation
+            if (!emailPattern.test(email)) {
+                showValidation('email', 'Please enter a valid email address that contains at least one number and ends with .com.', false);
+                isValid = false;
+            } else {
+                showValidation('email', 'Valid email format ✓', true);
+            }
+
+            // Password validation
+            if (!passwordPattern.test(password)) {
+                showValidation('password', 'Password must be 8-25 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.', false);
+                isValid = false;
+            } else {
+                showValidation('password', 'Strong password ✓', true);
+            }
+
+            if (isValid) {
+                const btn = document.getElementById('signupBtn');
+                btn.innerHTML = 'Creating Account<span class="loading"></span>';
+                btn.disabled = true;
+                
+                // Create form data
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('email', email);
+                formData.append('password', password);
+                
+                // Send signup request
+                fetch('/signup', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.text())
+                .then(responseText => {
+                    if (responseText.includes('successful') || responseText.includes('success')) {
+                        showMessage('signupSuccessMessage', 'Signup successful! Redirecting to login...');
+                        setTimeout(() => {
+                            showLogin();
+                        }, 2000);
+                    } else if (responseText.includes('already exists')) {
+                        showMessage('signupErrorMessage', 'Email already exists. Please use a different email.', true);
+                    } else {
+                        showMessage('signupErrorMessage', 'Signup failed. Please try again.', true);
+                    }
+                })
+                .catch(error => {
+                    console.error('Signup error:', error);
+                    showMessage('signupErrorMessage', 'Signup failed. Please try again.', true);
+                })
+                .finally(() => {
+                    btn.innerHTML = 'Create Account';
+                    btn.disabled = false;
+                });
+            }
+
+            return false; // Prevent form submission
+        }
+
+        function showValidation(fieldName, message, isValid) {
+            const input = document.getElementById('signup' + fieldName.charAt(0).toUpperCase() + fieldName.slice(1));
+            const validation = document.getElementById(fieldName + 'Validation');
+            
+            if (isValid) {
+                input.style.borderColor = '#10b981';
+                validation.textContent = message;
+                validation.style.color = '#10b981';
+            } else {
+                input.style.borderColor = '#ef4444';
+                validation.textContent = message;
+                validation.style.color = '#ef4444';
+            }
+        }
+
+        // Real-time validation for better user experience
+        document.getElementById('signupName').addEventListener('input', function() {
+            const name = this.value.trim();
+            const namePattern = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+            
+            if (name.length === 0) {
+                document.getElementById('nameValidation').textContent = '';
+                this.style.borderColor = '#e2e8f0';
+                return;
+            }
+            
+            if (name.length < 2) {
+                showValidation('name', 'Name must be at least 2 characters long.', false);
+            } else if (name.length > 50) {
+                showValidation('name', 'Name must be less than 50 characters.', false);
+            } else if (!namePattern.test(name)) {
+                showValidation('name', 'Please enter a valid full name (letters and spaces only).', false);
+            } else if (name.split(' ').length < 2) {
+                showValidation('name', 'Please enter your full name (first and last name).', false);
+            } else {
+                showValidation('name', 'Valid full name format ✓', true);
+            }
+        });
+
+        // Add subtle animations on input focus
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Handle video loading errors gracefully
+        const video = document.querySelector('video');
+        if (video) {
+            video.addEventListener('error', function() {
+                console.log('Video failed to load, using gradient background');
+                document.querySelector('.video-background').style.display = 'none';
+                document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)';
+            });
+        }
+
+        // Check for URL parameters to show messages
+        const urlParams = new URLSearchParams(window.location.search);
+        const message = urlParams.get('message');
+        const error = urlParams.get('error');
+        
+        if (message) {
+            showMessage('successMessage', message);
+        }
+        if (error) {
+            showMessage('errorMessage', error, true);
+        }
+    </script>
+</body>
+</html>

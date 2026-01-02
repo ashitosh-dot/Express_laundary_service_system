@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Customer Queries</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .admin-sidebar {
+            background-color: #343a40;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+        .admin-sidebar .nav-link {
+            color: #adb5bd;
+            padding: 10px 15px;
+            margin-bottom: 5px;
+        }
+        .admin-sidebar .nav-link:hover {
+            color: #fff;
+            background-color: #495057;
+        }
+        .admin-sidebar .nav-link.active {
+            color: #fff;
+            background-color: #0d6efd;
+        }
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .admin-content {
+            padding: 20px;
+        }
+        .admin-header {
+            background-color: #fff;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .queries-table {
+            background-color: #fff;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .table th {
+            background-color: #f8f9fa;
+        }
+        .search-bar {
+            max-width: 300px;
+        }
+        .query-text {
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .modal-query-text {
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block admin-sidebar collapse">
+                <div class="text-center mb-4">
+                    <h4 class="text-white">Admin Panel</h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_dashboard">
+                            <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_users">
+                            <i class="fas fa-users me-2"></i> Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin_queries">
+                            <i class="fas fa-question-circle me-2"></i> Queries
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin_logout">
+                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="admin-header d-flex justify-content-between align-items-center">
+                    <h1 class="h2">Customer Queries</h1>
+                    <div class="search-bar">
+                        <input type="text" id="querySearch" class="form-control" placeholder="Search queries...">
+                    </div>
+                </div>
+
+                <div class="admin-content">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Customer Support Queries</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="queries-table">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover" id="queriesTable">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Query</th>
+                                                <th>Date</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="queriesTableBody">
+                                            <!-- Query data will be loaded here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="noQueries" class="alert alert-info text-center d-none">
+                                No customer queries found.
+                            </div>
+                            <div id="loadingQueries" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p>Loading queries...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Query Details Modal -->
+    <div class="modal fade" id="queryDetailsModal" tabindex="-1" aria-labelledby="queryDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="queryDetailsModalLabel">Query Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <strong>Name:</strong>
+                        <p id="modalName"></p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Email:</strong>
+                        <p id="modalEmail"></p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Phone:</strong>
+                        <p id="modalPhone"></p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Date:</strong>
+                        <p id="modalDate"></p>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Query:</strong>
+                        <p id="modalQuery" class="modal-query-text"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a id="modalEmailBtn" href="#" class="btn btn-primary" target="_blank">Reply via Email</a>
+                    <a id="modalGmailBtn" href="#" class="btn btn-success" target="_blank">Reply with Gmail</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load queries data
+            fetchQueries();
+            
+            // Search functionality
+            document.getElementById('querySearch').addEventListener('input', function() {
+                const searchValue = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#queriesTableBody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchValue)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Fetch queries from API
+        function fetchQueries() {
+            fetch('/api/admin/get_queries')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('loadingQueries').classList.add('d-none');
+                    
+                    if (data.queries && data.queries.length > 0) {
+                        renderQueries(data.queries);
+                    } else {
+                        document.getElementById('noQueries').classList.remove('d-none');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('loadingQueries').classList.add('d-none');
+                    document.getElementById('queriesTableBody').innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center text-danger">
+                                Error loading queries: ${error.message}
+                            </td>
+                        </tr>
+                    `;
+                    console.error('Error fetching queries:', error);
+                });
+        }
+
+        // Render queries table
+        function renderQueries(queries) {
+            const tableBody = document.getElementById('queriesTableBody');
+            tableBody.innerHTML = '';
+            
+            queries.forEach(query => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                let formattedDate = 'N/A';
+                if (query.created_at) {
+                    const date = new Date(query.created_at);
+                    formattedDate = date.toLocaleString();
+                }
+                
+                // Handle null or empty phone numbers
+                const phone = query.phone ? query.phone : 'Not provided';
+                
+                // Truncate query text for table view
+                const truncatedQuery = query.query.length > 50 ? 
+                                      query.query.substring(0, 50) + '...' : 
+                                      query.query;
+                
+                row.innerHTML = `
+                    <td>${query.id}</td>
+                    <td>${query.username}</td>
+                    <td>${query.email}</td>
+                    <td>${phone}</td>
+                    <td class="query-text">${truncatedQuery}</td>
+                    <td>${formattedDate}</td>
+                    <td>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-primary view-query-btn" 
+                                    data-id="${query.id}"
+                                    data-name="${query.username}"
+                                    data-email="${query.email}"
+                                    data-phone="${phone}"
+                                    data-query="${query.query.replace(/"/g, '&quot;')}"
+                                    data-date="${formattedDate}">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${query.email}&su=Re: Your Query to Laundry Service (ID: ${query.id})" 
+                               class="btn btn-sm btn-success" 
+                               target="_blank">
+                                <i class="fas fa-reply"></i> Reply
+                            </a>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-query-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const name = this.getAttribute('data-name');
+                    const email = this.getAttribute('data-email');
+                    const phone = this.getAttribute('data-phone');
+                    const queryText = this.getAttribute('data-query');
+                    const date = this.getAttribute('data-date');
+                    
+                    // Populate modal
+                    document.getElementById('modalName').textContent = name;
+                    document.getElementById('modalEmail').textContent = email;
+                    document.getElementById('modalPhone').textContent = phone;
+                    document.getElementById('modalQuery').textContent = queryText;
+                    document.getElementById('modalDate').textContent = date;
+                    
+                    // Set email links - both default email client and Gmail
+                    document.getElementById('modalEmailBtn').href = `mailto:${email}?subject=Re: Your Query to Laundry Service (ID: ${id})`;
+                    document.getElementById('modalGmailBtn').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=Re: Your Query to Laundry Service (ID: ${id})`;
+                    
+                    // Show modal
+                    const modal = new bootstrap.Modal(document.getElementById('queryDetailsModal'));
+                    modal.show();
+                });
+            });
+        }
+    </script>
+</body>
+</html>

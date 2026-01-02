@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ExpressLaundry Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+    }
+
+    /* Unique Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    /* Washing Machine Drum Effect */
+    .washing-drum {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: drumSpin 15s linear infinite;
+      backdrop-filter: blur(1px);
+    }
+
+    .washing-drum::before {
+      content: '';
+      position: absolute;
+      width: 80%;
+      height: 80%;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      top: 10%;
+      left: 10%;
+      animation: drumSpin 10s linear infinite reverse;
+    }
+
+    .washing-drum:nth-child(1) {
+      top: 10%;
+      left: -10%;
+      animation-duration: 20s;
+    }
+
+    .washing-drum:nth-child(2) {
+      top: 60%;
+      right: -15%;
+      animation-duration: 25s;
+      animation-direction: reverse;
+    }
+
+    .washing-drum:nth-child(3) {
+      top: 30%;
+      left: 50%;
+      animation-duration: 18s;
+      opacity: 0.6;
+    }
+
+    @keyframes drumSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Soap Bubbles */
+    .soap-bubble {
+      position: absolute;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1), transparent);
+      border-radius: 50%;
+      animation: bubbleFloat 12s infinite ease-in-out;
+      backdrop-filter: blur(1px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .soap-bubble:nth-child(4) {
+      width: 40px;
+      height: 40px;
+      left: 15%;
+      animation-delay: 0s;
+    }
+
+    .soap-bubble:nth-child(5) {
+      width: 60px;
+      height: 60px;
+      left: 25%;
+      animation-delay: 2s;
+    }
+
+    .soap-bubble:nth-child(6) {
+      width: 35px;
+      height: 35px;
+      left: 40%;
+      animation-delay: 4s;
+    }
+
+    .soap-bubble:nth-child(7) {
+      width: 50px;
+      height: 50px;
+      left: 60%;
+      animation-delay: 6s;
+    }
+
+    .soap-bubble:nth-child(8) {
+      width: 45px;
+      height: 45px;
+      left: 75%;
+      animation-delay: 8s;
+    }
+
+    .soap-bubble:nth-child(9) {
+      width: 65px;
+      height: 65px;
+      left: 85%;
+      animation-delay: 10s;
+    }
+
+    @keyframes bubbleFloat {
+      0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+        transform: translateY(90vh) scale(1);
+      }
+      50% {
+        transform: translateY(50vh) scale(1.1);
+      }
+      90% {
+        opacity: 1;
+        transform: translateY(10vh) scale(0.9);
+      }
+      100% {
+        transform: translateY(-10vh) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* Water Ripples */
+    .water-ripple {
+      position: absolute;
+      border: 2px solid rgba(64, 224, 255, 0.3);
+      border-radius: 50%;
+      animation: rippleExpand 4s infinite ease-out;
+    }
+
+    .water-ripple:nth-child(10) {
+      width: 100px;
+      height: 100px;
+      top: 20%;
+      left: 20%;
+      animation-delay: 0s;
+    }
+
+    .water-ripple:nth-child(11) {
+      width: 150px;
+      height: 150px;
+      top: 70%;
+      left: 70%;
+      animation-delay: 1s;
+    }
+
+    .water-ripple:nth-child(12) {
+      width: 80px;
+      height: 80px;
+      top: 50%;
+      left: 10%;
+      animation-delay: 2s;
+    }
+
+    @keyframes rippleExpand {
+      0% {
+        transform: scale(0);
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: scale(3);
+        opacity: 0;
+      }
+    }
+
+    /* Floating Detergent Particles */
+    .detergent-particle {
+      position: absolute;
+      background: linear-gradient(45deg, rgba(255, 255, 255, 0.4), rgba(173, 216, 230, 0.3));
+      border-radius: 3px;
+      animation: particleFloat 8s infinite linear;
+    }
+
+    .detergent-particle:nth-child(13) {
+      width: 8px;
+      height: 8px;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .detergent-particle:nth-child(14) {
+      width: 6px;
+      height: 6px;
+      left: 30%;
+      animation-delay: 1s;
+    }
+
+    .detergent-particle:nth-child(15) {
+      width: 10px;
+      height: 10px;
+      left: 50%;
+      animation-delay: 2s;
+    }
+
+    .detergent-particle:nth-child(16) {
+      width: 7px;
+      height: 7px;
+      left: 70%;
+      animation-delay: 3s;
+    }
+
+    .detergent-particle:nth-child(17) {
+      width: 9px;
+      height: 9px;
+      left: 90%;
+      animation-delay: 4s;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-50px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Fabric Swirl Effect */
+    .fabric-swirl {
+      position: absolute;
+      width: 200px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      border-radius: 2px;
+      animation: fabricWave 6s infinite ease-in-out;
+      transform-origin: left center;
+    }
+
+    .fabric-swirl:nth-child(18) {
+      top: 25%;
+      left: 0%;
+      animation-delay: 0s;
+    }
+
+    .fabric-swirl:nth-child(19) {
+      top: 45%;
+      right: 0%;
+      animation-delay: 2s;
+      animation-direction: reverse;
+    }
+
+    .fabric-swirl:nth-child(20) {
+      top: 65%;
+      left: 20%;
+      animation-delay: 4s;
+    }
+
+    @keyframes fabricWave {
+      0%, 100% {
+        transform: rotate(0deg) scaleX(1);
+        opacity: 0.3;
+      }
+      25% {
+        transform: rotate(15deg) scaleX(1.2);
+        opacity: 0.6;
+      }
+      50% {
+        transform: rotate(0deg) scaleX(1.5);
+        opacity: 0.8;
+      }
+      75% {
+        transform: rotate(-15deg) scaleX(1.2);
+        opacity: 0.6;
+      }
+    }
+
+    /* Glassmorphism Header */
+    header {
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.15);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .branding {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+ 
+
+    .logo-container::before {
+      content: '';
+      font-size: 28px;
+      animation: logoSpin 10s linear infinite reverse;
+    }
+
+    .branding h1 {
+      font-size: 32px;
+      background: linear-gradient(135deg, #fff, #e8f4f8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .user-info span {
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #00ff88;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.2); }
+    }
+
+    /* Main Content */
+    .container {
+      padding: 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .welcome-section {
+      text-align: center;
+      margin-bottom: 60px;
+      position: relative;
+    }
+
+    .main-title {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #e8f4f8, #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    /* Enhanced Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .service-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      padding: 35px;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+
+    .service-card:hover::before {
+      transform: translateX(100%);
+    }
+
+    .service-card:hover {
+      transform: translateY(-15px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .card-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: white;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.3s ease;
+    }
+
+    .service-card:hover .card-icon {
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    .aboutus .card-icon { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+    .placeorder .card-icon { background: linear-gradient(135deg, #3498db, #2980b9); }
+    .orders .card-icon { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+    .contactus .card-icon { background: linear-gradient(135deg, #16a085, #1abc9c); }
+    .system .card-icon { background: linear-gradient(135deg, #f39c12, #e67e22); }
+    .logout .card-icon { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 15px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-description {
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.6;
+      margin-bottom: 25px;
+      font-size: 16px;
+    }
+
+    .card-button {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .card-button:hover::before {
+      left: 100%;
+    }
+
+    .card-button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Floating Action Elements */
+    .floating-stats {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      min-width: 200px;
+      z-index: 50;
+      animation: slideInUp 0.8s ease;
+    }
+
+    @keyframes slideInUp {
+      from {
+        transform: translateY(100px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+
+    .stat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: #00ff88;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      .main-title {
+        font-size: 36px;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .service-card {
+        padding: 25px;
+      }
+
+      header {
+        padding: 15px 20px;
+      }
+
+      .branding h1 {
+        font-size: 24px;
+      }
+
+      .floating-stats {
+        bottom: 20px;
+        right: 20px;
+        padding: 15px;
+        min-width: 150px;
+      }
+    }
+
+    /* Loading Animation */
+    .page-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      animation: fadeOut 1s ease 2s forwards;
+    }
+
+    .loader-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="page-loader">
+    <div class="loader-spinner"></div>
+  </div>
+
+  <!-- Unique Animated Background -->
+  <div class="bg-animation">
+    <!-- Washing Machine Drums -->
+    <div class="washing-drum"></div>
+    <div class="washing-drum"></div>
+    <div class="washing-drum"></div>
+    
+    <!-- Soap Bubbles -->
+    <div class="soap-bubble"></div>
+    <div class="soap-bubble"></div>
+    <div class="soap-bubble"></div>
+    <div class="soap-bubble"></div>
+    <div class="soap-bubble"></div>
+    <div class="soap-bubble"></div>
+    
+    <!-- Water Ripples -->
+    <div class="water-ripple"></div>
+    <div class="water-ripple"></div>
+    <div class="water-ripple"></div>
+    
+    <!-- Detergent Particles -->
+    <div class="detergent-particle"></div>
+    <div class="detergent-particle"></div>
+    <div class="detergent-particle"></div>
+    <div class="detergent-particle"></div>
+    <div class="detergent-particle"></div>
+    
+    <!-- Fabric Swirls -->
+    <div class="fabric-swirl"></div>
+    <div class="fabric-swirl"></div>
+    <div class="fabric-swirl"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="branding">
+      <div class="logo-container"></div>
+      <img src="../static/images/logo.png" style="width: 50px;">
+      <h1>ExpressLaundry</h1>
+    </div>
+    <div class="user-info">
+      <span>Welcome, {{ name }}</span>
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <small>Online</small>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="welcome-section">
+      <h1 class="main-title">Your Express Laundry</h1>
+      <p class="subtitle">Experience premium care for your clothes</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card aboutus">
+        <div class="card-icon">ℹ️</div>
+        <h3 class="card-title">About Us</h3>
+        <p class="card-description">Discover our story, values, and why thousands trust us with their most precious garments every day.</p>
+        <a href="{{ url_for('aboutus') }}" class="card-button">Learn More</a>
+      </div>
+
+      <div class="service-card placeorder">
+        <div class="card-icon">🧺</div>
+        <h3 class="card-title">Place Order</h3>
+        <p class="card-description">Schedule your pickup in seconds. Professional cleaning with doorstep convenience.</p>
+        <a href="{{ url_for('placeorder') }}" class="card-button">Order Now</a>
+      </div>
+
+      <div class="service-card orders">
+        <div class="card-icon">📋</div>
+        <h3 class="card-title">My Orders</h3>
+        <p class="card-description">Track your laundry journey from pickup to delivery with real-time updates.</p>
+        <a href="{{ url_for('orders') }}" class="card-button">View Orders</a>
+      </div>
+
+      <div class="service-card contactus">
+        <div class="card-icon">💬</div>
+        <h3 class="card-title">Contact Us</h3>
+        <p class="card-description">Questions? Concerns? Our dedicated support team is here to help 24/7.</p>
+        <a href="{{ url_for('contactus') }}" class="card-button">Get Help</a>
+      </div>
+
+      <div class="service-card system">
+        <div class="card-icon">⚙️</div>
+        <h3 class="card-title">Our Process</h3>
+        <p class="card-description">Explore our state-of-the-art cleaning technology and eco-friendly methods.</p>
+        <a href="{{ url_for('systems') }}" class="card-button">Learn How</a>
+      </div>
+
+      <div class="service-card logout">
+        <div class="card-icon">🚪</div>
+        <h3 class="card-title">Sign Out</h3>
+        <p class="card-description">Securely log out of your account. Your data remains safe and protected.</p>
+        <a href="{{ url_for('logout') }}" class="card-button">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Stats -->
+  <div class="floating-stats">
+    <div class="stat-item">
+      <span>Active Orders</span>
+      <span class="stat-value">3</span>
+    </div>
+    <div class="stat-item">
+      <span>Completed</span>
+      <span class="stat-value">47</span>
+    </div>
+    <div class="stat-item">
+      <span>Saved Time</span>
+      <span class="stat-value">94h</span>
+    </div>
+  </div>
+
+  <script>
+    // Add interactive animations
+    document.addEventListener('DOMContentLoaded', function() {
+      // Animate cards on scroll
+      const cards = document.querySelectorAll('.service-card');
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            entry.target.style.animationDelay = `${index * 0.1}s`;
+            entry.target.style.animation = 'slideInUp 0.6s ease forwards';
+          }
+        });
+      });
+
+      cards.forEach(card => {
+        observer.observe(card);
+      });
+
+      // Add click ripple effect
+      cards.forEach(card => {
+        card.addEventListener('click', function(e) {
+          const ripple = document.createElement('div');
+          const rect = this.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const x = e.clientX - rect.left - size / 2;
+          const y = e.clientY - rect.top - size / 2;
+          
+          ripple.style.cssText = `
+            position: absolute;
+            width: ${size}px;
+            height: ${size}px;
+            left: ${x}px;
+            top: ${y}px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+            pointer-events: none;
+          `;
+          
+          this.appendChild(ripple);
+          
+          setTimeout(() => {
+            ripple.remove();
+          }, 600);
+        });
+      });
+
+      // Dynamic stats update
+      setInterval(() => {
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach(stat => {
+          if (Math.random() > 0.8) {
+            stat.style.animation = 'pulse 0.5s ease';
+            setTimeout(() => {
+              stat.style.animation = '';
+            }, 500);
+          }
+        });
+      }, 3000);
+    });
+
+    // Add ripple animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes ripple {
+        to {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
